@@ -3,7 +3,7 @@
 //  Ganti kedua nilai di bawah dengan Project URL & Anon Key
 //  dari Supabase Dashboard → Project Settings → API
 // ============================================================
-const SUPABASE_URL = "https://sighsnvmbrsozalyxtvc.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://sighsnvmbrsozalyxtvc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Cu0Fcy0bU0qVXNcUb4k49A_OyDuP6El";
 const PROJECT_IMAGES_BUCKET = "project-images";
 
