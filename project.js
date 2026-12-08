@@ -50,20 +50,46 @@ animateTrail();
 document.getElementById("footer-name").textContent = CONFIG.name;
 document.getElementById("footer-year").textContent = new Date().getFullYear();
 
-// ── Ambil project dari URL ?id=N ─────────────────────────
-const params = new URLSearchParams(window.location.search);
-const idx    = parseInt(params.get("id") ?? "0");
-const p      = CONFIG.projects[idx];
+// ── Ambil project dari Supabase (fallback ke config.js) ──
+function escapeDetailHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[m]));
+}
 
-if (!p) {
-  document.querySelector("main").innerHTML = `
-    <div class="stationery-frame rounded-3xl text-center py-24 px-6">
-      <p class="font-fancy italic text-2xl text-purple-950">Project tidak ditemukan.</p>
-      <a href="index.html" class="btn-fancy mt-6 h-10 px-6 text-sm">← Kembali</a>
-    </div>`;
-} else {
-  const isIT     = p.category === "it";
+async function loadProjectDetail() {
+  const params = new URLSearchParams(window.location.search);
+  const idParam = params.get("id");
+
+  const { projects } =
+    typeof fetchPortfolioProjects === "function"
+      ? await fetchPortfolioProjects()
+      : { projects: (CONFIG.projects || []).map((item, i) => ({ ...item, id: i })) };
+
+  let currentIdx = 0;
+  if (idParam !== null) {
+    currentIdx = projects.findIndex((item) => String(item.id) === String(idParam));
+  }
+  const p = currentIdx >= 0 ? projects[currentIdx] : null;
+
+  if (!p) {
+    document.querySelector("main").innerHTML = `
+      <div class="stationery-frame rounded-3xl text-center py-24 px-6">
+        <p class="font-fancy italic text-2xl text-purple-950">Project tidak ditemukan.</p>
+        <a href="index.html" class="btn-fancy mt-6 h-10 px-6 text-sm">← Kembali</a>
+      </div>`;
+    return;
+  }
+
+  const isIT = p.category === "it";
   const tagClass = isIT ? "tag-it" : "tag-nonit";
+  const tags = Array.isArray(p.tags) ? p.tags : [];
+  const highlights = Array.isArray(p.highlights) ? p.highlights : [];
+  const gallery = Array.isArray(p.gallery) ? p.gallery : [];
 
   // Title & page title
   document.title = `${p.title} — ${CONFIG.name}`;
@@ -72,12 +98,12 @@ if (!p) {
   // Cover image
   const cover = document.getElementById("project-cover");
   if (p.cover) {
-    cover.innerHTML = `<img src="${p.cover}" alt="${p.title}" class="w-full h-full object-cover">`;
+    cover.innerHTML = `<img src="${escapeDetailHtml(p.cover)}" alt="${escapeDetailHtml(p.title)}" class="w-full h-full object-cover">`;
   } else {
     cover.innerHTML = `
       <div class="text-center px-6">
         <i class="fas ${isIT ? "fa-code" : "fa-palette"} text-6xl text-roseRibbon mb-3 float-bob"></i>
-        <p class="font-fancy italic text-lg text-berry font-semibold">${p.title}</p>
+        <p class="font-fancy italic text-lg text-berry font-semibold">${escapeDetailHtml(p.title)}</p>
       </div>`;
   }
 
@@ -96,24 +122,26 @@ if (!p) {
 
   // Tags
   const tagsEl = document.getElementById("project-tags");
-  p.tags.forEach(t => {
-    tagsEl.innerHTML += `<span class="tag">${t}</span>`;
+  tagsEl.innerHTML = "";
+  tags.forEach((t) => {
+    tagsEl.innerHTML += `<span class="tag">${escapeDetailHtml(t)}</span>`;
   });
 
   // Meta info
   const meta = [
-    { icon: "fas fa-calendar",   label: "Year",     value: p.year     || "—" },
-    { icon: "fas fa-user",       label: "My Role",  value: p.role     || "—" },
-    { icon: "fas fa-clock",      label: "Duration", value: p.duration || "—" },
-    { icon: "fas fa-tag",        label: "Category", value: isIT ? "IT" : "Non-IT" },
+    { icon: "fas fa-calendar", label: "Year", value: p.year || "—" },
+    { icon: "fas fa-user", label: "My Role", value: p.role || "—" },
+    { icon: "fas fa-clock", label: "Duration", value: p.duration || "—" },
+    { icon: "fas fa-tag", label: "Category", value: isIT ? "IT" : "Non-IT" },
   ];
   const metaEl = document.getElementById("project-meta");
-  meta.forEach(m => {
+  metaEl.innerHTML = "";
+  meta.forEach((m) => {
     metaEl.innerHTML += `
       <div class="fancy-card scallop-top card-hover p-4 pt-6 text-center">
         <i class="${m.icon} text-roseDeep mb-2 text-base"></i>
         <p class="text-xs text-mauve mb-1">${m.label}</p>
-        <p class="font-semibold text-purple-950 text-sm">${m.value}</p>
+        <p class="font-semibold text-purple-950 text-sm">${escapeDetailHtml(m.value)}</p>
       </div>`;
   });
 
@@ -122,14 +150,15 @@ if (!p) {
 
   // Highlights
   const hlEl = document.getElementById("project-highlights");
-  if (p.highlights && p.highlights.length) {
-    p.highlights.forEach(h => {
+  hlEl.innerHTML = "";
+  if (highlights.length) {
+    highlights.forEach((h) => {
       hlEl.innerHTML += `
         <li class="fancy-card card-hover flex items-start gap-3 p-4 !rounded-2xl">
           <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-roseRibbon via-purple-400 to-goldFoil flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
             <i class="fas fa-check text-white text-[10px]"></i>
           </span>
-          <span class="text-sm text-berry/85 leading-relaxed">${h}</span>
+          <span class="text-sm text-berry/85 leading-relaxed">${escapeDetailHtml(h)}</span>
         </li>`;
     });
   } else {
@@ -137,16 +166,17 @@ if (!p) {
   }
 
   // Gallery (Polaroid Style)
-  if (p.gallery && p.gallery.length) {
+  if (gallery.length) {
     document.getElementById("section-gallery").classList.remove("hidden");
     const galleryEl = document.getElementById("project-gallery");
-    p.gallery.forEach((img, i) => {
+    galleryEl.innerHTML = "";
+    gallery.forEach((img, i) => {
       const tilt = i % 2 === 0 ? "-1.2deg" : "1.2deg";
       galleryEl.innerHTML += `
         <div class="polaroid-card rounded-2xl p-2.5 pb-4" style="transform: rotate(${tilt});">
           <div class="washi-tape ${i % 2 === 1 ? "washi-tape-gold" : ""}"></div>
           <div class="rounded-xl overflow-hidden aspect-video bg-blush border border-roseRibbon/20">
-            <img src="${img}" alt="Gallery" class="w-full h-full object-cover">
+            <img src="${escapeDetailHtml(img)}" alt="Gallery" class="w-full h-full object-cover">
           </div>
         </div>`;
     });
@@ -155,19 +185,23 @@ if (!p) {
   // Prev / Next navigation
   const prevEl = document.getElementById("prev-project");
   const nextEl = document.getElementById("next-project");
-  if (idx > 0) {
-    prevEl.href = `project.html?id=${idx - 1}`;
-    prevEl.innerHTML = `<i class="fas fa-arrow-left transition-transform duration-300 group-hover:-translate-x-1"></i> ${CONFIG.projects[idx - 1].title}`;
+  if (currentIdx > 0) {
+    const prevProj = projects[currentIdx - 1];
+    prevEl.href = `project.html?id=${encodeURIComponent(prevProj.id)}`;
+    prevEl.innerHTML = `<i class="fas fa-arrow-left transition-transform duration-300 group-hover:-translate-x-1"></i> ${escapeDetailHtml(prevProj.title)}`;
   } else {
     prevEl.classList.add("invisible");
   }
-  if (idx < CONFIG.projects.length - 1) {
-    nextEl.href = `project.html?id=${idx + 1}`;
-    nextEl.innerHTML = `${CONFIG.projects[idx + 1].title} <i class="fas fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>`;
+  if (currentIdx < projects.length - 1) {
+    const nextProj = projects[currentIdx + 1];
+    nextEl.href = `project.html?id=${encodeURIComponent(nextProj.id)}`;
+    nextEl.innerHTML = `${escapeDetailHtml(nextProj.title)} <i class="fas fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>`;
   } else {
     nextEl.classList.add("invisible");
   }
 }
+
+loadProjectDetail();
 
 // ── Whimsical Canvas (Tiny Star Sprinkles & Confetti) ────
 const canvas = document.getElementById("whimsy-canvas");

@@ -71,58 +71,88 @@ CONFIG.stats.forEach((s) => {
     </div>`;
 });
 
-// ── Projects (Polaroid Gallery with Washi Tape) ──────────
+// ── Projects (Polaroid Gallery with Washi Tape + Supabase) ──
 const grid = document.getElementById("projects-grid");
 const polaroidTilts = ["-1.4deg", "1.2deg", "-0.9deg", "1.4deg", "-1.1deg", "0.9deg"];
+let allProjects = (CONFIG.projects || []).map((p, index) => ({ ...p, id: p.id ?? index }));
+let activeProjectFilter = "all";
 
-function renderProjects(filter = "all") {
-  grid.innerHTML = "";
-  CONFIG.projects
-    .filter((p) => filter === "all" || p.category === filter)
-    .forEach((p, idx) => {
-      const isIT = p.category === "it";
-      const tagClass = isIT ? "tag-it" : "tag-nonit";
-      const realIdx = CONFIG.projects.indexOf(p);
-      const tilt = polaroidTilts[idx % polaroidTilts.length];
-      const tapeGold = idx % 2 === 1;
-      const caption = p.role || (p.year ? `Crafted in ${p.year}` : "Featured Work");
-
-      const coverHtml = p.cover
-        ? `<img src="${p.cover}" alt="${p.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">`
-        : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-strawberry to-peachCream/60 text-roseDeep">
-             <i class="fas ${isIT ? "fa-code" : "fa-palette"} text-3xl mb-1.5"></i>
-             <span class="font-hand text-lg text-mauve">${p.year || "Atelier"}</span>
-           </div>`;
-
-      const card = document.createElement("article");
-      card.className = "group polaroid-card rounded-2xl p-4 pb-5 flex flex-col justify-between gap-3.5";
-      card.style.transform = `rotate(${tilt})`;
-      card.innerHTML = `
-        <div class="washi-tape ${tapeGold ? "washi-tape-gold" : ""}"></div>
-        <div class="space-y-3">
-          <div class="rounded-xl overflow-hidden border border-roseRibbon/25 bg-blush aspect-[16/10]">
-            ${coverHtml}
-          </div>
-          <div class="space-y-1.5 px-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag ${tagClass} shrink-0">${isIT ? "IT" : "Non-IT"}</span>
-              <span class="font-hand text-lg text-mauve leading-none truncate">${caption}</span>
-            </div>
-            <h3 class="font-fancy italic font-bold text-purple-950 text-xl leading-snug pt-0.5">${p.title}</h3>
-            <p class="text-xs sm:text-sm text-mauve leading-relaxed line-clamp-3">${p.desc}</p>
-          </div>
-        </div>
-        <div class="space-y-3 pt-2.5 border-t border-dashed border-roseRibbon/25 px-1">
-          <div class="flex flex-wrap gap-1.5">${p.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-          <a href="project.html?id=${realIdx}"
-             class="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-full bg-strawberry/80 hover:bg-roseRibbon text-berry hover:text-white text-xs font-semibold transition-colors">
-            View Project <span class="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
-          </a>
-        </div>`;
-      grid.appendChild(card);
-    });
+function escapeProjectHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[m]));
 }
+
+function renderProjects(filter = activeProjectFilter) {
+  activeProjectFilter = filter;
+  grid.innerHTML = "";
+  const filtered = allProjects.filter((p) => filter === "all" || p.category === filter);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="col-span-full fancy-card p-8 text-center text-sm text-mauve">
+        Belum ada project di kategori ini.
+      </div>`;
+    return;
+  }
+
+  filtered.forEach((p, idx) => {
+    const isIT = p.category === "it";
+    const tagClass = isIT ? "tag-it" : "tag-nonit";
+    const tags = Array.isArray(p.tags) ? p.tags : [];
+    const tilt = polaroidTilts[idx % polaroidTilts.length];
+    const tapeGold = idx % 2 === 1;
+    const caption = p.role || (p.year ? `Crafted in ${p.year}` : "Featured Work");
+
+    const coverHtml = p.cover
+      ? `<img src="${escapeProjectHtml(p.cover)}" alt="${escapeProjectHtml(p.title)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">`
+      : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-strawberry to-peachCream/60 text-roseDeep">
+           <i class="fas ${isIT ? "fa-code" : "fa-palette"} text-3xl mb-1.5"></i>
+           <span class="font-hand text-lg text-mauve">${escapeProjectHtml(p.year || "Atelier")}</span>
+         </div>`;
+
+    const card = document.createElement("article");
+    card.className = "group polaroid-card rounded-2xl p-4 pb-5 flex flex-col justify-between gap-3.5";
+    card.style.transform = `rotate(${tilt})`;
+    card.innerHTML = `
+      <div class="washi-tape ${tapeGold ? "washi-tape-gold" : ""}"></div>
+      <div class="space-y-3">
+        <div class="rounded-xl overflow-hidden border border-roseRibbon/25 bg-blush aspect-[16/10]">
+          ${coverHtml}
+        </div>
+        <div class="space-y-1.5 px-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="tag ${tagClass} shrink-0">${isIT ? "IT" : "Non-IT"}</span>
+            <span class="font-hand text-lg text-mauve leading-none truncate">${escapeProjectHtml(caption)}</span>
+          </div>
+          <h3 class="font-fancy italic font-bold text-purple-950 text-xl leading-snug pt-0.5">${escapeProjectHtml(p.title)}</h3>
+          <p class="text-xs sm:text-sm text-mauve leading-relaxed line-clamp-3">${escapeProjectHtml(p.desc)}</p>
+        </div>
+      </div>
+      <div class="space-y-3 pt-2.5 border-t border-dashed border-roseRibbon/25 px-1">
+        <div class="flex flex-wrap gap-1.5">${tags.map((t) => `<span class="tag">${escapeProjectHtml(t)}</span>`).join("")}</div>
+        <a href="project.html?id=${encodeURIComponent(p.id)}"
+           class="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-full bg-strawberry/80 hover:bg-roseRibbon text-berry hover:text-white text-xs font-semibold transition-colors">
+          View Project <span class="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+        </a>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// Render awal dari config.js, lalu otomatis sinkronkan dari Supabase bila aktif
 renderProjects();
+(async () => {
+  if (typeof fetchPortfolioProjects === "function") {
+    const { projects } = await fetchPortfolioProjects();
+    allProjects = projects;
+    renderProjects(activeProjectFilter);
+  }
+})();
 
 document.querySelectorAll(".filter-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
