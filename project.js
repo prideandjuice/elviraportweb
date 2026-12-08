@@ -1,28 +1,36 @@
 // CONFIG sudah ada di config.js — edit di sana!
 
-// ── Trailing dots cursor ──────────────────────────────────
+// Light mode ("Fancy Daydream" + Whimsical Atelier) permanen
+document.documentElement.classList.remove("dark");
+document.body.classList.remove("dark");
+
+// ── Magic wand sparkle cursor trail ───────────────────────
 const TRAIL_COUNT = 8;
 const dots = [];
 const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 const positions = Array.from({ length: TRAIL_COUNT }, () => ({ x: mouse.x, y: mouse.y }));
+const sparkles = ["✦", "✧", "⋆", "✦", "✧", "⋆", "✦", "✧"];
 const colors = [
-  "#60a5fa","#7cb9fb","#93c5fd","#a5cffd",
-  "#c084fc","#e879f9","#f472b6","#fb7185"
+  "#f472b6", "#e879f9", "#c084fc", "#e2b464",
+  "#f07ca8", "#c084fc", "#f472b6", "#e2b464"
 ];
 const container = document.getElementById("trail-container");
 
 for (let i = 0; i < TRAIL_COUNT; i++) {
   const d = document.createElement("div");
   d.className = "trail-dot";
-  const size = 10 - i * 0.8;
-  d.style.cssText = `width:${size}px;height:${size}px;background:${colors[i]};opacity:${1 - i * 0.1}`;
+  d.textContent = sparkles[i];
+  const size = 16 - i * 1.2;
+  d.style.cssText = `font-size:${size}px;color:${colors[i]};opacity:${1 - i * 0.1};text-shadow:0 0 10px ${colors[i]};`;
   container.appendChild(d);
   dots.push(d);
 }
 
 document.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
 
+let trailAngle = 0;
 function animateTrail() {
+  trailAngle += 1.5;
   positions[0].x += (mouse.x - positions[0].x) * 0.35;
   positions[0].y += (mouse.y - positions[0].y) * 0.35;
   for (let i = 1; i < TRAIL_COUNT; i++) {
@@ -32,14 +40,11 @@ function animateTrail() {
   dots.forEach((d, i) => {
     d.style.left = positions[i].x + "px";
     d.style.top  = positions[i].y + "px";
+    d.style.transform = `translate(-50%, -50%) rotate(${trailAngle + i * 24}deg)`;
   });
   requestAnimationFrame(animateTrail);
 }
 animateTrail();
-
-// Dark mode permanen
-document.documentElement.classList.add("dark");
-document.body.classList.add("dark");
 
 // ── Footer ────────────────────────────────────────────────
 document.getElementById("footer-name").textContent = CONFIG.name;
@@ -52,9 +57,9 @@ const p      = CONFIG.projects[idx];
 
 if (!p) {
   document.querySelector("main").innerHTML = `
-    <div class="text-center py-32">
-      <p class="text-2xl text-gray-400">Project tidak ditemukan.</p>
-      <a href="index.html" class="mt-4 inline-block text-blue-400 hover:underline">← Kembali</a>
+    <div class="stationery-frame rounded-3xl text-center py-24 px-6">
+      <p class="font-fancy italic text-2xl text-purple-950">Project tidak ditemukan.</p>
+      <a href="index.html" class="btn-fancy mt-6 h-10 px-6 text-sm">← Kembali</a>
     </div>`;
 } else {
   const isIT     = p.category === "it";
@@ -69,37 +74,30 @@ if (!p) {
   if (p.cover) {
     cover.innerHTML = `<img src="${p.cover}" alt="${p.title}" class="w-full h-full object-cover">`;
   } else {
-    // Gradient placeholder berdasarkan kategori
-    cover.className = cover.className.replace(
-      "from-blue-100 to-pink-100 dark:from-blue-900/30 dark:to-pink-900/30",
-      isIT
-        ? "from-blue-200 to-cyan-100 dark:from-blue-900/50 dark:to-cyan-900/30"
-        : "from-pink-200 to-purple-100 dark:from-pink-900/50 dark:to-purple-900/30"
-    );
     cover.innerHTML = `
-      <div class="text-center">
-        <i class="fas ${isIT ? "fa-code" : "fa-palette"} text-7xl ${isIT ? "text-blue-300" : "text-pink-300"} mb-3"></i>
-        <p class="text-gray-400 font-medium">${p.title}</p>
+      <div class="text-center px-6">
+        <i class="fas ${isIT ? "fa-code" : "fa-palette"} text-6xl text-roseRibbon mb-3 float-bob"></i>
+        <p class="font-fancy italic text-lg text-berry font-semibold">${p.title}</p>
       </div>`;
   }
 
   // Category badge
-  document.getElementById("project-category-badge").className = `tag ${tagClass} mb-3 inline-block`;
-  document.getElementById("project-category-badge").textContent = isIT ? "IT Project" : "Non-IT Project";
+  document.getElementById("project-category-badge").className = `tag ${tagClass} mb-3 inline-flex`;
+  document.getElementById("project-category-badge").textContent = isIT ? "IT Project ✦" : "Non-IT Project ✦";
 
   // External link
   const linkEl = document.getElementById("project-link");
   if (p.link && p.link !== "#") {
     linkEl.href = p.link;
   } else {
-    linkEl.classList.add("opacity-40", "pointer-events-none");
+    linkEl.classList.add("opacity-50", "pointer-events-none");
     linkEl.innerHTML = `<i class="fas fa-external-link-alt"></i> No Live Link`;
   }
 
   // Tags
   const tagsEl = document.getElementById("project-tags");
   p.tags.forEach(t => {
-    tagsEl.innerHTML += `<span class="tag ${tagClass}">${t}</span>`;
+    tagsEl.innerHTML += `<span class="tag">${t}</span>`;
   });
 
   // Meta info
@@ -112,10 +110,10 @@ if (!p) {
   const metaEl = document.getElementById("project-meta");
   meta.forEach(m => {
     metaEl.innerHTML += `
-      <div class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow text-center">
-        <i class="${m.icon} text-blue-400 mb-2 text-lg"></i>
-        <p class="text-xs text-gray-400 dark:text-gray-500 mb-1">${m.label}</p>
-        <p class="font-semibold text-gray-700 dark:text-gray-200 text-sm">${m.value}</p>
+      <div class="fancy-card scallop-top card-hover p-4 pt-6 text-center">
+        <i class="${m.icon} text-roseDeep mb-2 text-base"></i>
+        <p class="text-xs text-mauve mb-1">${m.label}</p>
+        <p class="font-semibold text-purple-950 text-sm">${m.value}</p>
       </div>`;
   });
 
@@ -127,25 +125,29 @@ if (!p) {
   if (p.highlights && p.highlights.length) {
     p.highlights.forEach(h => {
       hlEl.innerHTML += `
-        <li class="flex items-start gap-3 bg-white dark:bg-gray-800 rounded-xl p-4 shadow">
-          <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-400 to-pink-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <i class="fas fa-check text-white text-xs"></i>
+        <li class="fancy-card card-hover flex items-start gap-3 p-4 !rounded-2xl">
+          <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-roseRibbon via-purple-400 to-goldFoil flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+            <i class="fas fa-check text-white text-[10px]"></i>
           </span>
-          <span class="text-gray-600 dark:text-gray-300">${h}</span>
+          <span class="text-sm text-berry/85 leading-relaxed">${h}</span>
         </li>`;
     });
   } else {
     document.getElementById("section-highlights").classList.add("hidden");
   }
 
-  // Gallery
+  // Gallery (Polaroid Style)
   if (p.gallery && p.gallery.length) {
     document.getElementById("section-gallery").classList.remove("hidden");
     const galleryEl = document.getElementById("project-gallery");
-    p.gallery.forEach(img => {
+    p.gallery.forEach((img, i) => {
+      const tilt = i % 2 === 0 ? "-1.2deg" : "1.2deg";
       galleryEl.innerHTML += `
-        <div class="rounded-xl overflow-hidden shadow card-hover aspect-video bg-gray-100 dark:bg-gray-800">
-          <img src="${img}" alt="Gallery" class="w-full h-full object-cover">
+        <div class="polaroid-card rounded-2xl p-2.5 pb-4" style="transform: rotate(${tilt});">
+          <div class="washi-tape ${i % 2 === 1 ? "washi-tape-gold" : ""}"></div>
+          <div class="rounded-xl overflow-hidden aspect-video bg-blush border border-roseRibbon/20">
+            <img src="${img}" alt="Gallery" class="w-full h-full object-cover">
+          </div>
         </div>`;
     });
   }
@@ -155,14 +157,230 @@ if (!p) {
   const nextEl = document.getElementById("next-project");
   if (idx > 0) {
     prevEl.href = `project.html?id=${idx - 1}`;
-    prevEl.innerHTML = `<i class="fas fa-arrow-left"></i> ${CONFIG.projects[idx - 1].title}`;
+    prevEl.innerHTML = `<i class="fas fa-arrow-left transition-transform duration-300 group-hover:-translate-x-1"></i> ${CONFIG.projects[idx - 1].title}`;
   } else {
     prevEl.classList.add("invisible");
   }
   if (idx < CONFIG.projects.length - 1) {
     nextEl.href = `project.html?id=${idx + 1}`;
-    nextEl.innerHTML = `${CONFIG.projects[idx + 1].title} <i class="fas fa-arrow-right"></i>`;
+    nextEl.innerHTML = `${CONFIG.projects[idx + 1].title} <i class="fas fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>`;
   } else {
     nextEl.classList.add("invisible");
   }
 }
+
+// ── Whimsical Canvas (Tiny Star Sprinkles & Confetti) ────
+const canvas = document.getElementById("whimsy-canvas");
+const ctx = canvas ? canvas.getContext("2d") : null;
+let W = (canvas ? (canvas.width = window.innerWidth) : 0);
+let H = (canvas ? (canvas.height = window.innerHeight) : 0);
+
+window.addEventListener("resize", () => {
+  if (!canvas) return;
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+let motionEnabled = true;
+const motionBtn = document.getElementById("motion-toggle-btn");
+const motionStatus = document.getElementById("motion-status");
+
+if (motionBtn) {
+  motionBtn.addEventListener("click", () => {
+    motionEnabled = !motionEnabled;
+    if (motionStatus) motionStatus.textContent = motionEnabled ? "On" : "Off";
+    motionBtn.setAttribute("aria-pressed", String(motionEnabled));
+    document.body.classList.toggle("motion-paused", !motionEnabled);
+  });
+}
+
+const sprinkleColors = ["#F472B6", "#C084FC", "#E2B464", "#F9A8D4", "#A855F7"];
+const sprinkleTypes = ["star4", "star4", "star5", "dot"];
+
+function createSprinkle(randomY = false) {
+  const type = sprinkleTypes[Math.floor(Math.random() * sprinkleTypes.length)];
+  const size =
+    type === "dot"
+      ? Math.random() * 2 + 1.5
+      : type === "star5"
+        ? Math.random() * 3 + 3.5
+        : Math.random() * 4 + 3;
+  return {
+    x: Math.random() * (W || window.innerWidth),
+    y: randomY
+      ? Math.random() * (H || window.innerHeight)
+      : (H || window.innerHeight) + 20 + Math.random() * 60,
+    size,
+    type,
+    vy: Math.random() * 0.35 + 0.14,
+    swayAmp: Math.random() * 0.35 + 0.12,
+    swayPhase: Math.random() * Math.PI * 2,
+    rot: Math.random() * Math.PI * 2,
+    vRot: (Math.random() - 0.5) * 0.02,
+    alpha: Math.random() * 0.55 + 0.25,
+    twinkleSpeed: Math.random() * 0.014 + 0.005,
+    color: sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)],
+  };
+}
+
+const starSprinkles = Array.from({ length: 30 }, () => createSprinkle(true));
+const confetti = [];
+const popParticles = [];
+
+function launchConfettiShower(count = 80) {
+  const confettiColors = ["#F07CA8", "#FDE4EE", "#C084FC", "#E2B464", "#D95D8E"];
+  for (let i = 0; i < count; i++) {
+    confetti.push({
+      x: Math.random() * W,
+      y: -20 - Math.random() * 160,
+      vx: (Math.random() - 0.5) * 3.5,
+      vy: Math.random() * 3 + 2.2,
+      w: Math.random() * 8 + 5,
+      h: Math.random() * 4 + 3,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.14,
+      color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+    });
+  }
+}
+
+const confettiBtn = document.getElementById("confetti-btn");
+if (confettiBtn) {
+  confettiBtn.addEventListener("click", () => launchConfettiShower(95));
+}
+
+function createSprinkleBurst(x, y) {
+  for (let i = 0; i < 16; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 2.8 + 0.9;
+    popParticles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: Math.random() * 3.5 + 2.5,
+      type: i % 3 === 0 ? "star5" : "star4",
+      rot: Math.random() * Math.PI * 2,
+      color: sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)],
+      life: 1,
+    });
+  }
+}
+
+window.addEventListener("mousedown", (e) => {
+  if (!canvas) return;
+  const interactive = e.target.closest("a, button, .polaroid-card, .fancy-card, .stationery-frame");
+  if (interactive) return;
+  createSprinkleBurst(e.clientX, e.clientY);
+});
+
+function drawFourPointStar(x, y, size, color, alpha, rot = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, -size);
+  ctx.quadraticCurveTo(0, 0, size, 0);
+  ctx.quadraticCurveTo(0, 0, 0, size);
+  ctx.quadraticCurveTo(0, 0, -size, 0);
+  ctx.quadraticCurveTo(0, 0, 0, -size);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFivePointStar(x, y, size, color, alpha, rot = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const outerAngle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+    const innerAngle = outerAngle + Math.PI / 5;
+    const ox = Math.cos(outerAngle) * size;
+    const oy = Math.sin(outerAngle) * size;
+    const ix = Math.cos(innerAngle) * (size * 0.45);
+    const iy = Math.sin(innerAngle) * (size * 0.45);
+    if (i === 0) ctx.moveTo(ox, oy);
+    else ctx.lineTo(ox, oy);
+    ctx.lineTo(ix, iy);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSprinkle(s) {
+  if (s.type === "dot") {
+    ctx.save();
+    ctx.globalAlpha = s.alpha;
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (s.type === "star5") {
+    drawFivePointStar(s.x, s.y, s.size, s.color, s.alpha, s.rot);
+  } else {
+    drawFourPointStar(s.x, s.y, s.size, s.color, s.alpha, s.rot);
+  }
+}
+
+function animateCanvas() {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, W, H);
+
+  starSprinkles.forEach((s, idx) => {
+    if (motionEnabled) {
+      s.y -= s.vy;
+      s.swayPhase += 0.015;
+      s.x += Math.sin(s.swayPhase) * s.swayAmp;
+      s.rot += s.vRot;
+      s.alpha += s.twinkleSpeed;
+      if (s.alpha > 0.85 || s.alpha < 0.2) s.twinkleSpeed *= -1;
+      if (s.y < -20) starSprinkles[idx] = createSprinkle(false);
+    }
+    drawSprinkle(s);
+  });
+
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const c = confetti[i];
+    c.x += c.vx + Math.sin(c.rot) * 0.6;
+    c.y += c.vy;
+    c.rot += c.vRot;
+    if (c.y > H + 30) {
+      confetti.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.fillStyle = c.color;
+    ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    ctx.restore();
+  }
+
+  for (let i = popParticles.length - 1; i >= 0; i--) {
+    const p = popParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += 0.06;
+    p.life -= 0.028;
+    if (p.life <= 0) {
+      popParticles.splice(i, 1);
+      continue;
+    }
+    if (p.type === "star5") {
+      drawFivePointStar(p.x, p.y, p.size, p.color, p.life, p.rot);
+    } else {
+      drawFourPointStar(p.x, p.y, p.size, p.color, p.life, p.rot);
+    }
+  }
+
+  requestAnimationFrame(animateCanvas);
+}
+
+if (ctx) animateCanvas();

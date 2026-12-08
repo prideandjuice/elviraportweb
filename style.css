@@ -1,121 +1,767 @@
 :root {
-  --blue: #60a5fa;
+  --bg-page: #fff7fa;
+  --fg-page: #522036;
+  --fg-muted: #8a5a70;
+  --card-bg: rgba(255, 253, 249, 0.88);
+  --card-border: rgba(240, 124, 168, 0.32);
+  --card-border-hover: rgba(192, 132, 252, 0.82);
+  --card-shadow: 0 12px 32px -10px rgba(82, 32, 54, 0.12), 0 4px 12px rgba(240, 124, 168, 0.14);
+  --card-shadow-hover: 0 22px 45px -12px rgba(240, 124, 168, 0.3), 0 0 24px rgba(226, 180, 100, 0.22);
+  --nav-bg: rgba(255, 253, 249, 0.88);
   --pink: #f472b6;
+  --rose-ribbon: #f07ca8;
+  --lavender: #c084fc;
+  --gold: #e2b464;
+  --sky: #60a5fa;
+  --strawberry: #fde4ee;
+  --buttercream: #fffdf9;
+  --peach-cream: #ffead9;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+}
 
 body {
-  background: linear-gradient(135deg, #eff6ff 0%, #fdf2f8 100%);
+  background: radial-gradient(circle at top left, #fff1f7 0%, #fff7fa 48%, #faf5ff 100%);
+  color: var(--fg-page);
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
-body.dark {
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b2e 100%);
+/* Delicate Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #fff7fa;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f8b4ce, #f07ca8);
+  border-radius: 9999px;
+  border: 2px solid #fff7fa;
 }
 
-/* ── Gradient text ── */
+/* Subtle Polka Dot & Lace Paper Texture */
+.paper-backdrop {
+  background-image:
+    radial-gradient(rgba(240, 124, 168, 0.14) 1.2px, transparent 1.2px),
+    radial-gradient(circle at top left, #fff1f7 0%, #fff7fa 48%, #faf5ff 100%);
+  background-size: 28px 28px, 100% 100%;
+  background-attachment: scroll, fixed;
+}
+
+.font-fancy {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+/* Fullscreen Ambient Canvas (Balloons, 4-Point Stars & Confetti) */
+#whimsy-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* ── Keyframe Animations ── */
+@keyframes textShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@keyframes floatBlob {
+  0%, 100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(40px, -35px) scale(1.08) rotate(8deg);
+  }
+  66% {
+    transform: translate(-30px, 28px) scale(0.95) rotate(-6deg);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3) rotate(22deg);
+  }
+}
+
+@keyframes floatBadge {
+  0%, 100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes morphFrame {
+  0%, 100% {
+    border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+  }
+  50% {
+    border-radius: 45% 55% 40% 60% / 60% 45% 55% 40%;
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+@keyframes candyShimmer {
+  0% { background-position: 0 0; }
+  100% { background-position: 40px 0; }
+}
+
+@keyframes wigglePop {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.1) rotate(-4deg); }
+  60% { transform: scale(1.12) rotate(4deg); }
+  100% { transform: scale(1.05) rotate(0deg); }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Pause decorative motion when Motion toggle is Off */
+body.motion-paused .whimsy-blob,
+body.motion-paused .whimsy-sparkle,
+body.motion-paused .fancy-morph-glow,
+body.motion-paused .fancy-sticker,
+body.motion-paused .float-bob,
+body.motion-paused .skill-bar-fill,
+body.motion-paused .chandelier-sway,
+body.motion-paused .crystal-twinkle,
+body.motion-paused .candle-glow,
+body.motion-paused .streamer-flutter,
+body.motion-paused .bunting-breeze,
+body.motion-paused .tassel-sway,
+body.motion-paused .star-dangle {
+  animation-play-state: paused !important;
+}
+
+/* ── Atelier Ceiling & Garland Decorations ── */
+@keyframes chandelierSway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+@keyframes crystalTwinkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes candleGlow {
+  0%, 100% { opacity: 0.85; transform: scaleY(1) scaleX(1); }
+  40% { opacity: 1; transform: scaleY(1.12) scaleX(0.94); }
+  75% { opacity: 0.9; transform: scaleY(0.95) scaleX(1.05); }
+}
+
+@keyframes streamerFlutter {
+  0%, 100% { transform: rotate(-2.5deg) skewX(-1deg); }
+  50% { transform: rotate(2.5deg) skewX(1.5deg); }
+}
+
+@keyframes buntingBreeze {
+  0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
+  50% { transform: translateY(3px) rotate(0.5deg); }
+}
+
+@keyframes tasselSway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes starDangle {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+
+.chandelier-sway {
+  transform-origin: top center;
+  animation: chandelierSway 6.5s ease-in-out infinite;
+}
+
+.crystal-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crystalTwinkle 3.2s ease-in-out infinite;
+}
+
+.candle-glow {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: candleGlow 1.1s ease-in-out infinite;
+}
+
+.streamer-flutter {
+  transform-origin: top center;
+  animation: streamerFlutter 5.2s ease-in-out infinite;
+}
+
+.bunting-breeze {
+  transform-origin: top center;
+  animation: buntingBreeze 4.8s ease-in-out infinite;
+}
+
+.tassel-sway {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: tasselSway 3.6s ease-in-out infinite;
+}
+
+.star-dangle {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: starDangle 4.2s ease-in-out infinite;
+}
+
+/* ── Ambient Whimsical Background ── */
+.whimsy-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.whimsy-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(75px);
+  opacity: 0.3;
+  animation: floatBlob 18s ease-in-out infinite;
+}
+
+.whimsy-blob-1 {
+  width: 26rem;
+  height: 26rem;
+  top: -6rem;
+  left: -6rem;
+  background: radial-gradient(circle, var(--pink), var(--lavender));
+}
+
+.whimsy-blob-2 {
+  width: 24rem;
+  height: 24rem;
+  top: 38%;
+  right: -7rem;
+  background: radial-gradient(circle, var(--lavender), var(--sky));
+  animation-delay: -6s;
+  animation-duration: 22s;
+}
+
+.whimsy-blob-3 {
+  width: 22rem;
+  height: 22rem;
+  bottom: -6rem;
+  left: 24%;
+  background: radial-gradient(circle, var(--gold), var(--pink));
+  animation-delay: -11s;
+  animation-duration: 20s;
+}
+
+.whimsy-sparkle {
+  position: absolute;
+  color: var(--gold);
+  font-size: 1.1rem;
+  text-shadow: 0 0 12px rgba(226, 180, 100, 0.75);
+  animation: twinkle 3.6s ease-in-out infinite;
+  user-select: none;
+}
+
+.whimsy-sparkle.pink {
+  color: var(--pink);
+  text-shadow: 0 0 12px rgba(244, 114, 182, 0.8);
+}
+
+.whimsy-sparkle.lavender {
+  color: var(--lavender);
+  text-shadow: 0 0 12px rgba(192, 132, 252, 0.8);
+}
+
+/* ── Gradient Text (Pink & Purple only) ── */
 .gradient-text {
-  background: linear-gradient(90deg, var(--blue), var(--pink));
+  background: linear-gradient(90deg, var(--pink), var(--lavender), #a855f7, var(--pink));
+  background-size: 300% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  animation: textShimmer 6s linear infinite;
 }
 
-/* ── Cards ── */
+/* ── Fancy Section Headings ── */
+.fancy-heading {
+  font-family: 'Playfair Display', Georgia, serif;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.45rem;
+}
+
+.fancy-heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 72%;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--pink), var(--lavender), var(--gold), var(--pink));
+  background-size: 200% auto;
+  animation: textShimmer 4s linear infinite;
+}
+
+/* ── Floating Pill Navbar ── */
+.fancy-nav {
+  background-color: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(240, 124, 168, 0.32);
+  box-shadow: 0 10px 30px -12px rgba(240, 124, 168, 0.24);
+}
+
+.nav-link {
+  position: relative;
+  color: var(--fg-muted);
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--pink), var(--gold));
+  transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-link:hover,
+.nav-link.active-link {
+  color: #d95d8e;
+}
+
+.nav-link:hover::after,
+.nav-link.active-link::after {
+  width: 100%;
+}
+
+.nav-link.active-link {
+  font-weight: 700;
+}
+
+/* ── Scalloped Edge & Stationery Frame (Atelier) ── */
+.scallop-top {
+  position: relative;
+  overflow: hidden;
+}
+
+.scallop-top::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background-image: radial-gradient(circle at 12px 0, var(--strawberry) 10px, transparent 10.5px);
+  background-size: 24px 14px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stationery-frame {
+  background: var(--buttercream);
+  border: 2px solid #f7c8db;
+  box-shadow:
+    0 0 0 6px var(--buttercream),
+    0 0 0 8px rgba(240, 124, 168, 0.22),
+    0 20px 45px -15px rgba(82, 32, 54, 0.14);
+}
+
+/* ── Vintage Polaroid Card & Washi Tape ── */
+.polaroid-card {
+  background: var(--buttercream);
+  border: 1.5px solid rgba(240, 124, 168, 0.26);
+  box-shadow: 0 14px 35px -10px rgba(82, 32, 54, 0.13), 0 4px 12px -4px rgba(240, 124, 168, 0.18);
+  position: relative;
+  overflow: visible;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s ease,
+              border-color 0.3s ease;
+}
+
+.polaroid-card:hover {
+  transform: rotate(0deg) translateY(-8px) scale(1.015) !important;
+  border-color: rgba(240, 124, 168, 0.6);
+  box-shadow: 0 22px 42px -12px rgba(82, 32, 54, 0.18), 0 8px 20px -6px rgba(240, 124, 168, 0.26);
+}
+
+.washi-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2.5deg);
+  width: 92px;
+  height: 22px;
+  background: rgba(253, 228, 238, 0.88);
+  border-left: 2px dashed rgba(240, 124, 168, 0.38);
+  border-right: 2px dashed rgba(240, 124, 168, 0.38);
+  box-shadow: 0 2px 6px rgba(82, 32, 54, 0.07);
+  backdrop-filter: blur(2px);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.washi-tape-gold {
+  background: rgba(255, 234, 217, 0.9);
+  border-left-color: rgba(226, 180, 100, 0.5);
+  border-right-color: rgba(226, 180, 100, 0.5);
+  transform: translateX(-50%) rotate(2deg);
+}
+
+/* ── Fancy Cards & Hover Sheen ── */
+.fancy-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid var(--card-border);
+  border-radius: 1.5rem;
+  box-shadow: var(--card-shadow);
+  position: relative;
+  overflow: hidden;
+}
+
 .card-hover {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.card-hover:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.3s ease,
+              box-shadow 0.35s ease;
 }
 
-/* ── Skill bar ── */
+.card-hover::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    rgba(226, 180, 100, 0.14),
+    transparent
+  );
+  transform: translateX(-160%) skewX(-22deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-hover:hover {
+  transform: translateY(-8px) rotate(-0.6deg);
+  border-color: var(--card-border-hover);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.card-hover:hover::before {
+  animation: sheenSweep 0.85s ease forwards;
+}
+
+/* ── Fancy Buttons & Wax Seal ── */
+.btn-fancy {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: linear-gradient(120deg, #f07ca8, var(--lavender), #d95d8e);
+  background-size: 200% auto;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 8px 24px -4px rgba(240, 124, 168, 0.52);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.3s ease,
+              background-position 0.4s ease;
+}
+
+.btn-fancy::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-fancy:hover {
+  transform: translateY(-3px) scale(1.04);
+  background-position: right center;
+  box-shadow: 0 14px 30px -4px rgba(240, 124, 168, 0.65), 0 0 20px rgba(226, 180, 100, 0.32);
+}
+
+.btn-fancy:hover::before {
+  animation: sheenSweep 0.75s ease forwards;
+}
+
+.btn-fancy-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(240, 124, 168, 0.55);
+  background: var(--buttercream);
+  backdrop-filter: blur(12px);
+  color: var(--fg-page);
+  font-weight: 600;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.25s ease,
+              box-shadow 0.3s ease;
+}
+
+.btn-fancy-outline:hover {
+  transform: translateY(-3px) scale(1.04);
+  background: rgba(253, 228, 238, 0.7);
+  box-shadow: 0 10px 24px -6px rgba(240, 124, 168, 0.36);
+}
+
+/* ── Hero Photo Glow & Floating Stickers ── */
+.fancy-morph-glow {
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.42), rgba(192, 132, 252, 0.38), rgba(226, 180, 100, 0.32));
+  filter: blur(18px);
+  animation: morphFrame 7s ease-in-out infinite;
+}
+
+.fancy-sticker {
+  position: absolute;
+  z-index: 20;
+  background: var(--buttercream);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(240, 124, 168, 0.55);
+  box-shadow: var(--card-shadow);
+  border-radius: 9999px;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fg-page);
+  animation: floatBadge 4.4s ease-in-out infinite;
+  white-space: nowrap;
+}
+
+.float-bob {
+  animation: floatY 3.8s ease-in-out infinite;
+}
+
+/* ── Skill Bar (Candy Shimmer) ── */
 .skill-bar-fill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, var(--blue), var(--pink));
+  position: relative;
   width: 0%;
-  transition: width 1.2s ease;
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.28) 0px,
+      rgba(255, 255, 255, 0.28) 10px,
+      transparent 10px,
+      transparent 20px
+    ),
+    linear-gradient(90deg, #f07ca8, var(--lavender), var(--gold));
+  background-size: 40px 40px, 100% 100%;
+  animation: candyShimmer 1.6s linear infinite;
+  transition: width 1.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.skill-bar-fill::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #fffbeb;
+  box-shadow: 0 0 10px var(--gold), 0 0 14px var(--pink);
 }
 
 /* ── Fade-in scroll animation ── */
 .fade-in {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: translateY(28px) scale(0.98);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
 .fade-in.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
 /* ── Filter buttons ── */
+.filter-btn {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.25s ease,
+              color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.filter-btn:hover {
+  transform: scale(1.06);
+}
+
 .filter-btn.active {
-  background: linear-gradient(90deg, var(--blue), var(--pink));
-  color: white;
+  background: linear-gradient(120deg, #f07ca8, var(--lavender));
+  color: #ffffff;
   border-color: transparent;
+  box-shadow: 0 6px 18px -4px rgba(240, 124, 168, 0.55);
 }
 
-/* ── Navbar active link ── */
-.nav-link.active-link {
-  color: var(--blue);
-  font-weight: 700;
-  border-bottom: 2px solid var(--pink);
-}
-
-/* ── Trailing dots cursor ── */
+/* ── Trailing Sparkle Cursor ── */
 .trail-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
   position: fixed;
   pointer-events: none;
   z-index: 9999;
   transform: translate(-50%, -50%);
-  transition: width 0.2s, height 0.2s, opacity 0.2s;
+  line-height: 1;
+  user-select: none;
+  transition: opacity 0.2s ease, transform 0.15s ease;
 }
 
-/* ── Tags ── */
+/* ── Tags (Whimsical Pill Badges) ── */
 .tag {
-  display: inline-block;
-  padding: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
-  margin: 2px;
+  border: 1px solid rgba(240, 124, 168, 0.32);
+  background: rgba(253, 228, 238, 0.72);
+  color: #6b2148;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.tag-it    { background: #dbeafe; color: #2563eb; }
-.tag-nonit { background: #fce7f3; color: #db2777; }
 
-/* ── Timeline ── */
+.tag:hover {
+  animation: wigglePop 0.42s ease forwards;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, 0.3);
+}
+
+.tag-it {
+  border-color: rgba(96, 165, 250, 0.4);
+  background: rgba(96, 165, 250, 0.15);
+  color: #2563eb;
+}
+
+.tag-nonit {
+  border-color: rgba(240, 124, 168, 0.45);
+  background: rgba(240, 124, 168, 0.18);
+  color: #d95d8e;
+}
+
+/* ── Social Icon Wiggle ── */
+.social-wiggle:hover {
+  animation: wigglePop 0.45s ease forwards;
+}
+
+/* ── Timeline (Satin Ribbon & Coquette Bow Markers) ── */
 .timeline-line {
   position: absolute;
-  left: 16px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: linear-gradient(180deg, var(--blue), var(--pink));
+  left: 17px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #f07ca8, #fde4ee, #e2b464);
 }
-.timeline-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--blue), var(--pink));
-  border: 3px solid white;
-  flex-shrink: 0;
-  margin-top: 4px;
-  box-shadow: 0 0 0 3px rgba(96,165,250,0.2);
+
+.timeline-bow {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--buttercream);
+  border: 2px solid #f07ca8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(240, 124, 168, 0.25);
+  z-index: 2;
+}
+
+.timeline-bow-gold {
+  border-color: #e2b464;
+}
+
+.pulse-ring-dot {
+  position: relative;
+}
+
+.pulse-ring-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  animation: pulseRing 2s ease-out infinite;
 }
 
 /* ── Hamburger open state ── */
 #hamburger.open .ham-line:nth-child(1) {
   transform: translateY(8px) rotate(45deg);
 }
+
 #hamburger.open .ham-line:nth-child(2) {
   opacity: 0;
 }
+
 #hamburger.open .ham-line:nth-child(3) {
   transform: translateY(-8px) rotate(-45deg);
 }
@@ -125,46 +771,102 @@ body.dark {
   position: fixed;
   bottom: 2rem;
   right: 2rem;
-  background: linear-gradient(135deg, var(--blue), var(--pink));
-  color: white;
-  border: none;
-  border-radius: 50%;
+  background: linear-gradient(135deg, #f07ca8, var(--lavender));
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  border-radius: 9999px;
   width: 44px;
   height: 44px;
-  font-size: 1.1rem;
+  font-size: 1rem;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.3s, transform 0.2s;
+  pointer-events: none;
+  box-shadow: 0 10px 26px rgba(240, 124, 168, 0.45);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 100;
 }
-#back-to-top:hover { transform: scale(1.1); }
+
+#back-to-top.show {
+  opacity: 1;
+  pointer-events: auto;
+  animation: floatY 3s ease-in-out infinite;
+}
+
+#back-to-top:hover {
+  transform: scale(1.14);
+}
+
 .photo-tilt {
-  transition: transform 0.1s ease, box-shadow 0.3s ease;
+  transition: transform 0.12s ease, box-shadow 0.35s ease;
   transform-style: preserve-3d;
   will-change: transform;
 }
+
 .photo-tilt:hover {
-  box-shadow: 0 30px 60px rgba(96,165,250,0.3);
+  box-shadow: 0 28px 60px rgba(240, 124, 168, 0.38);
+}
+
+/* ── 3D Flip Cards (About Storybook Fun Facts) ── */
+.flip-card {
+  perspective: 1000px;
+  min-height: 190px;
+  cursor: pointer;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 190px;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.flip-card:hover .flip-card-inner,
+.flip-card.flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1.5rem;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #fde4ee 0%, #fffdf9 55%, #f3e8ff 100%);
+  border: 1.5px solid rgba(240, 124, 168, 0.55);
+  box-shadow: 0 18px 36px -12px rgba(240, 124, 168, 0.3);
+}
+
+/* ── Handwritten Sticky Note (About Storybook) ── */
+.sticky-note {
+  background: linear-gradient(160deg, #fffdf9 0%, #ffead9 100%);
+  border: 1.5px solid rgba(226, 180, 100, 0.55);
+  box-shadow: 0 16px 32px -12px rgba(82, 32, 54, 0.14), 0 4px 10px rgba(226, 180, 100, 0.18);
+  position: relative;
+  overflow: visible;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticky-note:hover {
+  transform: rotate(0deg) translateY(-4px) !important;
 }
 
 /* ── Mobile fixes ── */
 @media (max-width: 768px) {
-  .gradient-text::after {
-    bottom: -6px;
-    height: 3px;
-  }
   #back-to-top {
     bottom: 1rem;
     right: 1rem;
-    width: 38px;
-    height: 38px;
-    font-size: 1rem;
+    width: 40px;
+    height: 40px;
+    font-size: 0.95rem;
   }
+
   .timeline-line {
-    left: 12px;
-  }
-  .timeline-dot {
-    width: 12px;
-    height: 12px;
+    left: 17px;
   }
 }

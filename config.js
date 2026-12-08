@@ -166,6 +166,11 @@ const CONFIG = {
     { name: "HTML",            level: 85, icon: "fab fa-html5"        },
     { name: "CSS",             level: 80, icon: "fab fa-css3-alt"     },
     { name: "JavaScript",      level: 75, icon: "fab fa-js"           },
+    { name: "TypeScript",      level: 70, icon: "fas fa-code"         },
+    { name: "React.js",        level: 75, icon: "fab fa-react"        },
+    { name: "Laravel",         level: 75, icon: "fab fa-laravel"      },
+    { name: "Tailwind CSS",    level: 80, icon: "fas fa-wind"         },
+    { name: "SQLite",          level: 70, icon: "fas fa-database"     },
     { name: "Figma",           level: 85, icon: "fab fa-figma"        },
     { name: "Responsive Design",level: 80, icon: "fas fa-mobile-alt"  },
     { name: "Apache Cordova",  level: 60, icon: "fas fa-mobile"       },
@@ -176,6 +181,12 @@ const CONFIG = {
   ],
 
   experience: [
+    {
+      role: "Programmer Intern",
+      company: "Biro Sistem dan Teknologi Informasi (BSTI) UMSU",
+      period: "Juli 2026 - Sekarang",
+      desc: "Berkontribusi dalam pengembangan dan pemeliharaan sistem informasi serta aplikasi web internal universitas, berkolaborasi bersama tim IT untuk menghadirkan solusi digital yang optimal, responsif, dan ramah pengguna.",
+    },
     {
       role: "Digital Marketing Operation intern",
       company: "PT. Telkom Indonesia, Tbk. (Regional 1) ",
@@ -190,4 +201,27 @@ const CONFIG = {
     },
     
   ],
+
+  // ── ABOUT PAGE (EDIT UNTUK PERSONALISASI HALAMAN about.html) ──
+  aboutPage: {
+    greeting: "Pause your scroll ! stay a while",
+    headline: "Get to know me!",
+    story: [
+      "Halo, Aku Elvira! 3 tahun terakhir ini aku baru discover diriku dimana aku ternyata sukaaaa banget di dunia per-IT an ini!",
+      "Berawal dari pertanyaan orangtua 'mau jadi apa?' yang akhirnya berakhir menjadi mahasiswa sistem informasi ini :)",
+      "I love coding, designing all sorts of things, and discovering new stuff that challenges me—and here we are, putting together a little story about me :>"
+    ],
+    traits: [
+      { icon: "fas fa-eye", text: "Quiet Observer" },
+      { icon: "fas fa-lightbulb", text: "Curious Problem Solver" },
+      { icon: "fas fa-brain", text: "Logical thinker" },
+    ],
+    note: "I believe digital things shouldn't just work well — they should feel warm, memorable, and carry a little bit of sparkle.",
+    moodboard: [
+      { image: "assets/potoku.jpg", caption: "Fresh air & pine trees" },
+      { image: "assets/mc.png", caption: "On stage with the mic!" },
+      { image: "assets/emina2.jpeg", caption: "Shiny Day Out memories" },
+      { image: "assets/egs.JPG", caption: "Goes to School energy" }
+    ]
+  },
 };
